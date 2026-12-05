@@ -168,6 +168,22 @@ a { color: inherit; }
 .bio > p { color: var(--dark-grey); }
 .about-photo { width: 460px; flex-shrink: 0; aspect-ratio: 460 / 482; border-radius: 4px; object-fit: cover; }
 
+/* Testimonials */
+.proof { background: var(--paper); }
+.proof .wrap { display: flex; flex-direction: column; gap: 56px; }
+.proof-head { max-width: 900px; }
+.proof-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+.proof-grid picture { display: block; }
+.proof-col { display: flex; flex-direction: column; gap: 24px; }
+.proof-grid img { width: 100%; height: auto; border-radius: 8px; }
+.proof-grid .light { border: 1px solid var(--mid-grey); }
+.reviews { position: relative; max-height: 760px; overflow: hidden; }
+.reviews::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 200px; background: linear-gradient(rgba(255,255,255,0), var(--paper)); pointer-events: none; }
+.reviews.is-open { max-height: none; overflow: visible; }
+.reviews.is-open::after { display: none; }
+.reviews-more { align-self: center; margin-top: -24px; }
+.senja-embed { display: block; width: 100%; }
+
 /* Register */
 .register { color: var(--paper); background: radial-gradient(600px 740px at 20% 30%, rgba(216,80,247,0.22) 0%, rgba(122,50,139,0.11) 50%, rgba(28,19,31,0) 100%), var(--hot-black); }
 .register-row { display: flex; align-items: flex-start; gap: 96px; }
@@ -234,12 +250,15 @@ a { color: inherit; }
   .summary { width: 100%; max-width: 640px; flex: none; }
   .form-col { width: 100%; }
 }
-@media (min-width: 861px) and (max-width: 1100px) {
+@media (min-width: 861px) and (max-width: 1180px) {
   .site-nav { gap: 18px; }
   .site-nav .btn { padding-left: 22px; padding-right: 22px; }
 }
-@media (min-width: 861px) and (max-width: 980px) {
+@media (min-width: 861px) and (max-width: 1080px) {
   .brand .name { display: none; }
+  .site-nav { gap: 16px; }
+  .site-nav a:not(.btn) { font-size: 15px; }
+  .site-nav .btn { padding-left: 18px; padding-right: 18px; }
 }
 @media (max-width: 860px) {
   .nav-toggle { display: inline-flex; }
@@ -253,6 +272,8 @@ a { color: inherit; }
   .pain-visual { flex: none; }
   .pain-visual img { max-width: 320px; }
   .about-photo { width: 100%; max-width: 460px; order: -1; }
+  .proof-grid { grid-template-columns: minmax(0, 1fr); }
+  .reviews { max-height: 1100px; }
 }
 @media (max-width: 600px) {
   .hero .wrap { padding-top: 56px; padding-bottom: 40px; }
@@ -289,6 +310,7 @@ fbq('track', 'PageView');
       <a href="#calculator">Bad Lead Calculator</a>
       <a href="#covered">What You'll Learn</a>
       <a href="#who">About Michael</a>
+      <a href="#testimonials">Testimonials</a>
       <a class="btn btn-primary" href="#register">Save My Free Spot</a>
     </nav>
   </div>
@@ -297,7 +319,7 @@ fbq('track', 'PageView');
 <main>
 <section class="hero" id="top">
   <div class="wrap">
-    <picture><source srcset="assets/r/michael-hero.avif" type="image/avif"><img class="hero-photo" src="assets/r/michael-hero.png" alt="Michael Laps" width="396" height="648" fetchpriority="high"></picture>
+    <picture><source media="(max-width: 1180px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"><source srcset="assets/r/michael-hero.avif" type="image/avif"><img class="hero-photo" src="assets/r/michael-hero.png" alt="Michael Laps" width="396" height="648" fetchpriority="high"></picture>
     <div class="hero-copy">
       <h1 class="display">Why your marketing attracts <span class="magenta">bad leads</span></h1>
       <p class="sub body-l">Every bad lead is money wasted. In 60 minutes, learn how to consistently attract buyers instead.</p>
@@ -465,6 +487,25 @@ fbq('track', 'PageView');
       </div>
       <img class="about-photo" src="assets/michael_couch.avif" alt="Michael Laps" width="460" height="482" loading="lazy">
     </div>
+  </div>
+</section>
+
+<section class="proof" id="testimonials">
+  <div class="wrap">
+    <div class="proof-head">
+      <h2 class="h2">Hear from those who've been in the room</h2>
+    </div>
+    <div class="proof-grid">
+      <img src="assets/r/chat-1.jpg" alt="Zoom chat comments from a past session with Michael, including &quot;One of the best presentations I've seen&quot;, &quot;Great presentation. Lots to reflect on&quot; and &quot;Brilliant insight Michael&quot;." width="900" height="1128" loading="lazy">
+      <div class="proof-col">
+        <picture><source srcset="assets/r/chat-2.avif" type="image/avif"><img class="light" src="assets/r/chat-2.jpg" alt="Session feedback, including &quot;The best presentation I have seen in such a long time&quot; and &quot;Great information and great presenter 10/10&quot;." width="1000" height="435" loading="lazy"></picture>
+        <picture><source srcset="assets/r/chat-3.avif" type="image/avif"><img src="assets/r/chat-3.jpg" alt="More Zoom chat comments, including &quot;So validating to the struggles we feel now with monthly reporting and proving ROI&quot; and &quot;I have just written 11 pages of notes&quot;." width="1000" height="746" loading="lazy"></picture>
+      </div>
+    </div>
+    <div class="reviews" id="reviews">
+      <div class="senja-embed" data-id="c2c0793c-3558-4011-ae76-cfb53b17aeed" data-mode="shadow" data-lazyload="false"></div>
+    </div>
+    <button class="btn btn-outline reviews-more" type="button" aria-controls="reviews" aria-expanded="false">Show all reviews</button>
   </div>
 </section>
 
@@ -682,6 +723,36 @@ fbq('track', 'PageView');
   tabs.forEach(function(t){ t.addEventListener("click",function(){ show(t.id.replace("tab-","")); }); });
   dlg.querySelector(".legal-close").addEventListener("click",function(){ dlg.close ? dlg.close() : dlg.removeAttribute("open"); });
   dlg.addEventListener("click",function(e){ if(e.target===dlg) dlg.close(); });
+})();
+</script>
+<script>
+// Load the Senja testimonials widget only when someone scrolls near it, so it does not slow the first load.
+(function () {
+  var el = document.querySelector(".senja-embed");
+  if (!el) return;
+  var loaded = false;
+  function load() {
+    if (loaded) return;
+    loaded = true;
+    var s = document.createElement("script");
+    s.src = "https://widget.senja.io/widget/c2c0793c-3558-4011-ae76-cfb53b17aeed/platform.js";
+    s.async = true;
+    document.body.appendChild(s);
+  }
+  if (!("IntersectionObserver" in window)) return load();
+  var io = new IntersectionObserver(function (entries) {
+    if (entries.some(function (e) { return e.isIntersecting; })) { load(); io.disconnect(); }
+  }, { rootMargin: "1000px 0px" });
+  io.observe(el);
+  if (location.hash === "#testimonials") load();
+
+  var box = document.getElementById("reviews");
+  var more = document.querySelector(".reviews-more");
+  if (box && more) more.addEventListener("click", function () {
+    box.classList.add("is-open");
+    more.setAttribute("aria-expanded", "true");
+    more.hidden = true;
+  });
 })();
 </script>
 <script src="js/calculator.js"></script>
