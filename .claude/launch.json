@@ -1,0 +1,18 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "webinar-site",
+      "runtimeExecutable": "ruby",
+      "runtimeArgs": [
+        "-run",
+        "-e",
+        "httpd",
+        "/private/tmp/claude-501/-Users-michaellaps-Downloads-Claude-Code/477bf7f2-fa62-4e82-b049-d869e0a48681/scratchpad/site",
+        "-p",
+        "8642"
+      ],
+      "port": 8642
+    }
+  ]
+}
