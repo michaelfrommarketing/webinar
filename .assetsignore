@@ -1,0 +1,11 @@
+# Repo files that must not be published as part of the website.
+.git
+.gitignore
+.assetsignore
+.claude
+.DS_Store
+node_modules
+wrangler.jsonc
+worker
+README.md
+GHL-SETUP.md

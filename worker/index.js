@@ -1,7 +1,11 @@
 /*
- * Stripe webhook: put the monthly plan on the program's payment dates.
+ * The site's Cloudflare Worker.
  *
- * Runs as a Cloudflare Pages Function at /api/stripe-webhook.
+ * Every page and file is served straight from the static assets (see wrangler.jsonc).
+ * Only /api/* reaches this script, and the only route is the Stripe webhook below.
+ *
+ * Stripe webhook (/api/stripe-webhook): put the monthly plan on the program's payment dates.
+ *
  * Payment 1 is taken by Stripe Checkout when someone enrols. When Stripe then reports
  * the new subscription on the monthly-plan price, this:
  *   - moves the next payment to SECOND_PAYMENT_AT (the first day of program month two),
@@ -11,7 +15,8 @@
  *
  * For the next intake, change SECOND_PAYMENT_AT below (or set it in Cloudflare).
  *
- * Cloudflare Pages → Settings → Variables and secrets (encrypt the first two):
+ * Cloudflare → Workers & Pages → webinar → Settings → Variables and Secrets
+ * (add the first two as type "Secret"):
  *   STRIPE_SECRET_KEY       restricted key with "Subscriptions: write" (rk_live_…)
  *   STRIPE_WEBHOOK_SECRET   the endpoint's signing secret (whsec_…)
  *   INSTALMENT_PRICE_ID     the monthly plan's price ID (price_…)
@@ -30,7 +35,21 @@ const STRIPE_API_VERSION = "2024-06-20";
 const SIGNATURE_TOLERANCE_SECONDS = 300;
 const SAFETY_MARGIN_SECONDS = 3600; // cancel an hour before the next renewal would run
 
-export async function onRequestPost({ request, env }) {
+export default {
+  async fetch(request, env) {
+    const { pathname } = new URL(request.url);
+    if (pathname === "/api/stripe-webhook") {
+      if (request.method !== "POST") {
+        return new Response("Method not allowed", { status: 405, headers: { Allow: "POST" } });
+      }
+      return handleStripeWebhook(request, env);
+    }
+    // Anything else under /api/ that isn't a real route: hand it to the static assets (a 404).
+    return env.ASSETS.fetch(request);
+  }
+};
+
+async function handleStripeWebhook(request, env) {
   if (!env.STRIPE_SECRET_KEY || !env.STRIPE_WEBHOOK_SECRET || !env.INSTALMENT_PRICE_ID) {
     console.error("stripe-webhook: missing STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET or INSTALMENT_PRICE_ID");
     return new Response("Not configured", { status: 500 });

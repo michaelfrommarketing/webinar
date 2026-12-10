@@ -1,0 +1,20 @@
+// Cloudflare Workers config. Workers Builds deploys this on every push to main.
+{
+  "name": "webinar",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-06-01",
+
+  // The site's pages and files. Requests are served straight from here, except /api/*,
+  // which goes to worker/index.js first. Files listed in .assetsignore are not published.
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // Keep the variables set in the Cloudflare dashboard (e.g. INSTALMENT_PRICE_ID) on each deploy.
+  "keep_vars": true,
+
+  // Shows the webhook's log lines under Workers → webinar → Observability.
+  "observability": { "enabled": true }
+}
