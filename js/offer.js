@@ -1,5 +1,5 @@
 /*
- * /offer: email + three qualifying questions → agreement + Stripe payment.
+ * /offer: name, email + three qualifying questions → agreement + Stripe payment.
  */
 
 // Stripe Payment Links (Stripe Dashboard → Payment Links).
@@ -11,14 +11,15 @@ var STRIPE_PAYMENT_LINKS = {
 // The $4,500 upfront option disappears at this moment (48 hours after the webinar).
 var UPFRONT_DEADLINE = new Date("2026-12-13T11:00:00+11:00");
 
-// Anyone who says they spend less than this a month sees the "not a fit" message.
+// Anyone who says they spend less than this a month, or ticks "I don't have one" for
+// their website, sees the "not a fit" message with the reason.
 var MIN_MONTHLY_SPEND = 2000;
 
 // A GoHighLevel inbound webhook URL. It receives two records per visit, matched by "reference":
-//   record_type "answers"   the qualifying answers (step 1)
+//   record_type "answers"   name, email and the qualifying answers (step 1)
 //   record_type "agreement" who ticked the agreement box, when, and the wording they agreed to (step 2)
 // Leave empty and neither record is sent anywhere (people can still pay).
-var OFFER_ANSWERS_WEBHOOK_URL = "";
+var OFFER_ANSWERS_WEBHOOK_URL = "https://services.leadconnectorhq.com/hooks/E5IrRJ3JpBr6PkyQNSgi/webhook-trigger/c131876e-bc4d-4c5e-9f7c-039e6b2b2fe0";
 
 // The program agreement page (offer-agreement.html).
 // Change the version here AND on that page whenever the agreement text changes,
@@ -70,6 +71,8 @@ var AGREEMENT_VERSION = "2026-12-10";
   }
 
   var email = "";
+  var firstName = "";
+  var lastName = "";
   var agreedAt = "";
 
   function sendAnswers(answers) {
@@ -122,9 +125,24 @@ var AGREEMENT_VERSION = "2026-12-10";
     showErr("website-err", "");
   });
 
+  // "Other" channel: show a text box to say which.
+  var channelOther = document.getElementById("channel-other");
+  var channelsOtherText = document.getElementById("channels-other");
+  channelOther.addEventListener("change", function () {
+    channelsOtherText.hidden = !channelOther.checked;
+    if (channelOther.checked) channelsOtherText.focus();
+    else channelsOtherText.value = "";
+  });
+
   qualifyForm.addEventListener("submit", function (e) {
     e.preventDefault();
     var ok = true;
+
+    firstName = document.getElementById("first-name").value.trim();
+    lastName = document.getElementById("last-name").value.trim();
+    showErr("first-name-err", firstName ? "" : "Please enter your first name.");
+    showErr("last-name-err", lastName ? "" : "Please enter your last name.");
+    if (!firstName || !lastName) ok = false;
 
     email = document.getElementById("email").value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -147,8 +165,12 @@ var AGREEMENT_VERSION = "2026-12-10";
       qualifyForm.querySelectorAll('input[name="channels"]:checked'),
       function (c) { return c.value; }
     );
+    var otherText = channelsOtherText.value.trim();
     if (!channels.length) {
       showErr("channels-err", "Please tick at least one channel.");
+      ok = false;
+    } else if (channelOther.checked && !otherText) {
+      showErr("channels-err", "Please tell us which other channels you spend on.");
       ok = false;
     } else {
       showErr("channels-err", "");
@@ -164,22 +186,34 @@ var AGREEMENT_VERSION = "2026-12-10";
 
     if (!ok) return;
 
-    var fit = spend >= MIN_MONTHLY_SPEND;
+    // Not a fit if they spend under the minimum, or have no website.
+    var lowSpend = spend < MIN_MONTHLY_SPEND;
+    var noSite = noWebsite.checked;
+    var fit = !lowSpend && !noSite;
+    var reasons = [];
+    if (lowSpend) reasons.push("spend under $" + MIN_MONTHLY_SPEND.toLocaleString("en-AU") + " a month");
+    if (noSite) reasons.push("no website");
     sendAnswers({
       record_type: "answers",
       reference: REF,
+      first_name: firstName,
+      last_name: lastName,
       email: email,
       monthly_spend: spendRaw,
       monthly_spend_number: String(spend),
-      channels: channels.join(", "),
+      channels: channels.map(function (c) { return c === "Other" ? "Other: " + otherText : c; }).join(", "),
+      channels_other: otherText,
       website: noWebsite.checked ? "No website" : site,
       fit: fit ? "yes" : "no",
+      not_fit_reasons: reasons.join(", "),
       page_url: window.location.href,
       submitted_at: new Date().toISOString()
     });
 
     stepQualify.hidden = true;
     if (!fit) {
+      document.getElementById("reason-spend").hidden = !lowSpend;
+      document.getElementById("reason-website").hidden = !noSite;
       stepNoFit.hidden = false;
       stepNoFit.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
@@ -212,6 +246,8 @@ var AGREEMENT_VERSION = "2026-12-10";
     sendAnswers({
       record_type: "agreement",
       reference: REF,
+      first_name: firstName,
+      last_name: lastName,
       email: email,
       agreed: "yes",
       agreed_at: agreedAt || new Date().toISOString(),

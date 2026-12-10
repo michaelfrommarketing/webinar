@@ -68,7 +68,13 @@ ol.steps li { counter-increment: step; position: relative; padding-left: 52px; m
 ol.steps li + li { margin-top: 18px; }
 ol.steps li::before { content: counter(step); position: absolute; left: 0; top: -2px; width: 36px; height: 36px; border-radius: 50%; background: var(--magenta); color: var(--paper); font-weight: 900; font-size: 16px; display: flex; align-items: center; justify-content: center; }
 
-.ps { margin-top: 48px !important; font-weight: 700; font-style: italic; }
+.ps { margin-top: 48px !important; background: var(--light-grey); border: 2px solid var(--magenta); border-radius: 12px; padding: 24px 28px; font-weight: 700; font-size: 19px; line-height: 1.55; }
+.ps-label { display: block; color: var(--magenta-dark); font-size: 13px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+.btn.cta { display: flex; width: fit-content; min-width: 280px; max-width: 100%; margin: 36px auto 0 !important; padding: 20px 44px; text-decoration: none; text-transform: uppercase; letter-spacing: 0.08em; font-size: 16px; }
+.names { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 520px) { .names { grid-template-columns: 1fr; } }
+.names label { display: block; font-weight: 700; margin-bottom: 10px; }
+#channels-other { margin-top: 10px; }#step-nofit .msg { margin-top: 20px; }
 
 /* Enrol */
 .enrol { background: var(--light-grey); border-radius: 12px; padding: clamp(24px, 5vw, 40px); margin-top: 72px !important; scroll-margin-top: 24px; }
@@ -173,6 +179,7 @@ fieldset.field { border: 0; padding: 0; margin-inline: 0; min-width: 0; }
   </ol>
 
   <p>...then this could be the 90 days that fixes it.</p>
+  <a class="btn cta" href="#enrol">More leads, please!</a>
 
   <h2>The plan is simple</h2>
 
@@ -196,6 +203,8 @@ fieldset.field { border: 0; padding: 0; margin-inline: 0; min-width: 0; }
   <p>At the end of month one you get an hour with me, one on one. We go through your progress and set the plan for the next 60 days.</p>
   <p>You also get my directory of vetted CMOs, agencies and specialists, and my guide to choosing and managing an agency. So you know who to hire and how to tell if they're any good.</p>
 
+  <a class="btn cta" href="#enrol">I'm ready. Sign me up!</a>
+
   <h2>What it costs</h2>
   <p>We start on Thursday, 21st January, 2027.</p>
   <p>It's <strong>$6,000 + GST</strong>, paid as $2,000 a month for three months.</p>
@@ -208,6 +217,7 @@ fieldset.field { border: 0; padding: 0; margin-inline: 0; min-width: 0; }
     <p>If you do every step we outline, on time and exactly as instructed, and you don't see an increase in qualified leads by the end of the 90 days, we'll refund you the full amount. Same day.</p>
     <p class="punch">So there's no risk for you to get started. You're either going to see an increase in qualified leads, or you'll get your money back.</p>
   </section>
+  <a class="btn cta" href="#enrol">Let's get started!</a>
 
   <h2>The quick facts</h2>
   <ul class="list">
@@ -226,7 +236,7 @@ fieldset.field { border: 0; padding: 0; margin-inline: 0; min-width: 0; }
   <p>If you have a question first, send it to me at <a href="mailto:michael@vcmo.com.au">michael@vcmo.com.au</a> and I'll answer it myself.</p>
   <p class="sign">Michael</p>
 
-  <p class="ps">P.S. Enrol within 48 hours of the webinar and you also get an extra one-hour strategy session with me before the kickoff. If you enrol in December, we can do it before Christmas.</p>
+  <p class="ps"><span class="ps-label">P.S. Don't miss this</span>Enrol within 48 hours of the webinar and you also get an extra one-hour strategy session with me before the kickoff. If you enrol in December, we can do it before Christmas.</p>
 
   <section class="enrol" id="enrol" aria-labelledby="enrol-h">
 
@@ -235,6 +245,19 @@ fieldset.field { border: 0; padding: 0; margin-inline: 0; min-width: 0; }
       <p class="step-label">Step 1 of 2</p>
       <h2 id="enrol-h">Check it's a fit</h2>
       <form id="qualify-form" novalidate>
+        <div class="field names">
+          <div>
+            <label for="first-name">First name</label>
+            <input class="input" id="first-name" name="first_name" type="text" autocomplete="given-name">
+            <p class="err" id="first-name-err" hidden></p>
+          </div>
+          <div>
+            <label for="last-name">Last name</label>
+            <input class="input" id="last-name" name="last_name" type="text" autocomplete="family-name">
+            <p class="err" id="last-name-err" hidden></p>
+          </div>
+        </div>
+
         <div class="field">
           <label for="email">Your email address<span class="hint">Use the same one you'll pay with.</span></label>
           <input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="you@yourbusiness.com.au">
@@ -250,13 +273,13 @@ fieldset.field { border: 0; padding: 0; margin-inline: 0; min-width: 0; }
         <fieldset class="field">
           <legend>What channels are you spending on?<span class="hint">Tick all that apply.</span></legend>
           <div class="checks">
-            <label class="check"><input type="checkbox" name="channels" value="Google Ads"> Google Ads</label>
-            <label class="check"><input type="checkbox" name="channels" value="Microsoft Ads"> Microsoft Ads</label>
-            <label class="check"><input type="checkbox" name="channels" value="Meta Ads"> Meta Ads</label>
-            <label class="check"><input type="checkbox" name="channels" value="TikTok Ads"> TikTok Ads</label>
-            <label class="check"><input type="checkbox" name="channels" value="ChatGPT Ads"> ChatGPT Ads</label>
-            <label class="check"><input type="checkbox" name="channels" value="Other"> Other</label>
+            <label class="check"><input type="checkbox" name="channels" value="Paid Search"> Paid Search (Google, Bing, ChatGPT)</label>
+            <label class="check"><input type="checkbox" name="channels" value="Paid Social"> Paid Social (Meta, TikTok, LinkedIn)</label>
+            <label class="check"><input type="checkbox" name="channels" value="SEO &amp; Content Marketing"> SEO &amp; Content Marketing</label>
+            <label class="check"><input type="checkbox" name="channels" value="Events"> Events</label>
+            <label class="check"><input type="checkbox" name="channels" value="Other" id="channel-other"> Other</label>
           </div>
+          <input class="input" id="channels-other" name="channels_other" type="text" autocomplete="off" placeholder="What else are you spending on?" aria-label="Other channels" hidden>
           <p class="err" id="channels-err" hidden></p>
         </fieldset>
 
@@ -273,10 +296,12 @@ fieldset.field { border: 0; padding: 0; margin-inline: 0; min-width: 0; }
 
     <!-- Not a fit -->
     <div id="step-nofit" hidden>
-      <h2>Thanks for letting me know</h2>
+      <h2>Sorry, it's not a fit (yet)</h2>
       <div class="msg">
-        <p>This program is built for businesses spending at least $2,000 a month on marketing, so it's probably not the right fit just yet.</p>
-        <p style="margin-top:12px">If you think it still could be, email me at <a href="mailto:michael@vcmo.com.au">michael@vcmo.com.au</a> and I'll take a look myself.</p>
+        <p>Thanks for your answers. I'm sorry, but Leads Worth Calling isn't the right program for you yet. Here's why:</p>
+        <p id="reason-spend" style="margin-top:12px" hidden>It's built for businesses spending at least $2,000 a month on marketing. The program improves the marketing you're already paying for, so below that there isn't enough to work with to show a real change in your leads in 90 days.</p>
+        <p id="reason-website" style="margin-top:12px" hidden>A lot of the work happens on your website: your message, your landing page and where your ads send people. Without a website, there's nothing for us to optimise.</p>
+        <p style="margin-top:12px">When that changes, I'd love to hear from you. And if you think we've made a mistake and you could still be a fit, email me at <a href="mailto:michael@vcmo.com.au">michael@vcmo.com.au</a> and I'll take a look myself.</p>
       </div>
     </div>
 

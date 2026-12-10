@@ -36,6 +36,27 @@ Suggested steps after the contact action:
 - Reminder emails/SMS before the session (Wait until date → Send).
 - Optionally add the contact to an opportunity pipeline.
 
+## Offer page (/offer)
+
+The offer page sends two records to a second Inbound Webhook, matched by `reference`. Both are form-encoded POSTs.
+
+1. **Answers** (`record_type` = `answers`): sent when someone finishes "Check it's a fit", whether or not they fit.
+   Fields: `reference`, `first_name`, `last_name`, `email`, `monthly_spend`, `monthly_spend_number`, `channels`, `channels_other`, `website`, `fit` (`yes`/`no`), `not_fit_reasons` (e.g. `no website`), `page_url`, `submitted_at`.
+2. **Agreement** (`record_type` = `agreement`): sent when they tick the agreement box and click to pay, just before Stripe opens. It does not mean they paid.
+   Fields: `reference`, `first_name`, `last_name`, `email`, `agreed`, `agreed_at`, `agreement_wording`, `agreement_version`, `agreement_url`, `plan`, `page_url`, `user_agent`.
+
+Setup:
+
+1. **Automation → Workflows → Create Workflow → Start from scratch.** Name it "Offer: Leads Worth Calling".
+2. **Add New Trigger → Inbound Webhook.** Copy the URL into `OFFER_ANSWERS_WEBHOOK_URL` in `js/offer.js` and push.
+3. On the live `/offer`, go through the form and click to pay, then close the Stripe page without paying. That sends one of each record. Click **Fetch Sample Request** on the trigger.
+4. Add an **If/Else** on `record_type`:
+   - **answers:** Create/Update Contact (first name, last name, email), map the answers to custom fields, then tag `offer-fit` or `offer-not-fit` from `fit`.
+   - **agreement:** Create/Update Contact by email, map `agreed_at`, `agreement_version`, `plan` and `reference` to custom fields, tag `offer-agreed`, and **Add Note** with `agreement_wording`.
+5. Publish the workflow.
+
+Keep these records. The agreement says acceptance happens by ticking the box, so they are the evidence of who agreed and when.
+
 ## Notes
 
 - **Spam:** the form has a hidden honeypot field. Bots that fill it in see the success message, but nothing gets sent.
