@@ -12,7 +12,13 @@
     "run_worker_first": ["/api/*"]
   },
 
-  // Keep the variables set in the Cloudflare dashboard (e.g. INSTALMENT_PRICE_ID) on each deploy.
+  // Plain (non-secret) settings for worker/index.js. The monthly plan's Stripe price.
+  "vars": {
+    "INSTALMENT_PRICE_ID": "price_1UkwolS8u1ODwHc1AGTug27J"
+  },
+
+  // Keep any other variables set in the Cloudflare dashboard on each deploy.
+  // The Stripe keys are Secrets there, and secrets are never stored in this file.
   "keep_vars": true,
 
   // Shows the webhook's log lines under Workers → webinar → Observability.
