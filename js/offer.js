@@ -75,17 +75,26 @@ var AGREEMENT_VERSION = "2026-12-10";
   var lastName = "";
   var agreedAt = "";
 
+  // GoHighLevel's Inbound Webhook only reads JSON, so send JSON. If the browser blocks
+  // that, fall back to a form-encoded "no-cors" POST, which always reaches the webhook.
+  // Returns a promise that settles once the request has gone (or failed).
   function sendAnswers(answers) {
-    if (!/^https:\/\//.test(OFFER_ANSWERS_WEBHOOK_URL)) return;
-    var body = new URLSearchParams(answers).toString();
-    // no-cors form post: always reaches the webhook, and never holds the visitor up.
-    fetch(OFFER_ANSWERS_WEBHOOK_URL, {
+    if (!/^https:\/\//.test(OFFER_ANSWERS_WEBHOOK_URL)) return Promise.resolve();
+    return fetch(OFFER_ANSWERS_WEBHOOK_URL, {
       method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: body,
-      keepalive: true
-    }).catch(function (err) { console.error(err); });
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(answers)
+    }).then(function (res) {
+      if (!res.ok) throw new Error("Webhook returned " + res.status);
+    }).catch(function () {
+      return fetch(OFFER_ANSWERS_WEBHOOK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams(answers).toString(),
+        keepalive: true
+      }).catch(function (err) { console.error(err); });
+    });
   }
 
   // The pay button stays locked until the agreement box is ticked.
@@ -243,7 +252,7 @@ var AGREEMENT_VERSION = "2026-12-10";
       return;
     }
     // The record of agreement: who, when, and exactly what they agreed to.
-    sendAnswers({
+    var sent = sendAnswers({
       record_type: "agreement",
       reference: REF,
       first_name: firstName,
@@ -260,8 +269,16 @@ var AGREEMENT_VERSION = "2026-12-10";
     });
 
     var go = url + (url.indexOf("?") === -1 ? "?" : "&") + "client_reference_id=" + encodeURIComponent(REF);
-    // Short pause so the record is on its way before the page changes.
-    setTimeout(function () { window.location.href = go; }, 300);
+    // Wait for the record to go before leaving for Stripe, but never more than 2 seconds.
+    payBtn.disabled = true;
+    var left = false;
+    var goToStripe = function () {
+      if (left) return;
+      left = true;
+      window.location.href = go;
+    };
+    sent.then(goToStripe, goToStripe);
+    setTimeout(goToStripe, 2000);
   });
 
   applyDeadline();

@@ -38,7 +38,7 @@ Suggested steps after the contact action:
 
 ## Offer page (/offer)
 
-The offer page sends two records to a second Inbound Webhook, matched by `reference`. Both are form-encoded POSTs.
+The offer page sends two records to a second Inbound Webhook, matched by `reference`. Both are sent as JSON, which is the only format the Inbound Webhook reads. If a browser blocks that, the page falls back to a form-encoded POST.
 
 1. **Answers** (`record_type` = `answers`): sent when someone finishes "Check it's a fit", whether or not they fit.
    Fields: `reference`, `first_name`, `last_name`, `email`, `monthly_spend`, `monthly_spend_number`, `channels`, `channels_other`, `website`, `fit` (`yes`/`no`), `not_fit_reasons` (e.g. `no website`), `page_url`, `submitted_at`.
@@ -50,10 +50,14 @@ Setup:
 1. **Automation → Workflows → Create Workflow → Start from scratch.** Name it "Offer: Leads Worth Calling".
 2. **Add New Trigger → Inbound Webhook.** Copy the URL into `OFFER_ANSWERS_WEBHOOK_URL` in `js/offer.js` and push.
 3. On the live `/offer`, go through the form and click to pay, then close the Stripe page without paying. That sends one of each record. Click **Fetch Sample Request** on the trigger.
-4. Add an **If/Else** on `record_type`:
-   - **answers:** Create/Update Contact (first name, last name, email), map the answers to custom fields, then tag `offer-fit` or `offer-not-fit` from `fit`.
-   - **agreement:** Create/Update Contact by email, map `agreed_at`, `agreement_version`, `plan` and `reference` to custom fields, tag `offer-agreed`, and **Add Note** with `agreement_wording`.
-5. Publish the workflow.
+4. If a field is missing from the pickers, open the trigger and choose a JSON request as the **Mapping Reference** (it shows the fields as separate keys), then save.
+5. Create these custom fields under **Settings → Custom Fields** (single line text, or multi line for the wording): Offer fit, Offer not-fit reasons, Offer monthly spend, Offer channels, Offer website, Offer reference, Agreement accepted at, Agreement version, Agreement wording, Agreement plan.
+6. Add an **If/Else** where `record_type` **is** `answers`:
+   - **Answers branch:** **Create Contact** with first name, last name and email, plus Offer fit (`fit`), Offer not-fit reasons (`not_fit_reasons`), Offer monthly spend (`monthly_spend`), Offer channels (`channels`), Offer website (`website`) and Offer reference (`reference`). Then **Add Contact Tag** `offer-fit-check`.
+   - **Else branch (agreement):** **Create Contact** with first name, last name and email, plus Agreement accepted at (`agreed_at`), Agreement version (`agreement_version`), Agreement wording (`agreement_wording`), Agreement plan (`plan`) and Offer reference (`reference`). Then **Add Contact Tag** `offer-agreed`.
+7. Publish the workflow.
+
+Create Contact updates the existing contact when the email matches, so both records land on the same person.
 
 Keep these records. The agreement says acceptance happens by ticking the box, so they are the evidence of who agreed and when.
 
