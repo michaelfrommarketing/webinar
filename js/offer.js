@@ -74,10 +74,21 @@ var AGREEMENT_VERSION = "2026-12-10";
   var firstName = "";
   var lastName = "";
   var agreedAt = "";
+  // The step 1 answers, repeated on the agreement record so one GoHighLevel action
+  // can map every field without branching on record_type.
+  var fitAnswers = {};
 
   // GoHighLevel's Inbound Webhook only reads JSON, so send JSON. If the browser blocks
   // that, fall back to a form-encoded "no-cors" POST, which always reaches the webhook.
   // Returns a promise that settles once the request has gone (or failed).
+  // Adds the step 1 answers to a record.
+  function withAnswers(record) {
+    for (var k in fitAnswers) {
+      if (Object.prototype.hasOwnProperty.call(fitAnswers, k)) record[k] = fitAnswers[k];
+    }
+    return record;
+  }
+
   function sendAnswers(answers) {
     if (!/^https:\/\//.test(OFFER_ANSWERS_WEBHOOK_URL)) return Promise.resolve();
     return fetch(OFFER_ANSWERS_WEBHOOK_URL, {
@@ -202,22 +213,24 @@ var AGREEMENT_VERSION = "2026-12-10";
     var reasons = [];
     if (lowSpend) reasons.push("spend under $" + MIN_MONTHLY_SPEND.toLocaleString("en-AU") + " a month");
     if (noSite) reasons.push("no website");
-    sendAnswers({
-      record_type: "answers",
-      reference: REF,
-      first_name: firstName,
-      last_name: lastName,
-      email: email,
+    fitAnswers = {
       monthly_spend: spendRaw,
       monthly_spend_number: String(spend),
       channels: channels.map(function (c) { return c === "Other" ? "Other: " + otherText : c; }).join(", "),
       channels_other: otherText,
       website: noWebsite.checked ? "No website" : site,
       fit: fit ? "yes" : "no",
-      not_fit_reasons: reasons.join(", "),
+      not_fit_reasons: reasons.join(", ")
+    };
+    sendAnswers(withAnswers({
+      record_type: "answers",
+      reference: REF,
+      first_name: firstName,
+      last_name: lastName,
+      email: email,
       page_url: window.location.href,
       submitted_at: new Date().toISOString()
-    });
+    }));
 
     stepQualify.hidden = true;
     if (!fit) {
@@ -252,7 +265,7 @@ var AGREEMENT_VERSION = "2026-12-10";
       return;
     }
     // The record of agreement: who, when, and exactly what they agreed to.
-    var sent = sendAnswers({
+    var sent = sendAnswers(withAnswers({
       record_type: "agreement",
       reference: REF,
       first_name: firstName,
@@ -266,7 +279,7 @@ var AGREEMENT_VERSION = "2026-12-10";
       plan: plan,
       page_url: window.location.href,
       user_agent: navigator.userAgent
-    });
+    }));
 
     var go = url + (url.indexOf("?") === -1 ? "?" : "&") + "client_reference_id=" + encodeURIComponent(REF);
     // Wait for the record to go before leaving for Stripe, but never more than 2 seconds.
